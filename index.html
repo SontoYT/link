@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonto — Все ссылки на все что нужно</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        abyss: '#090612',
+                        plum: '#140b26',
+                        panel: 'rgba(22, 13, 41, 0.84)',
+                        panelHover: 'rgba(34, 20, 62, 0.94)',
+                        line: 'rgba(156, 122, 204, 0.22)',
+                        lineActive: 'rgba(232, 121, 249, 0.65)',
+                        accent: '#d946ef',
+                        accentSoft: '#f0abfc',
+                        lavender: '#b599d9',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Базовый фон глубокого индиго/сливы с радиальной глубиной */
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background-color: #090612;
+            color: #f6f0ff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 50% 18%, rgba(120, 66, 168, 0.22) 0%, transparent 58%),
+                radial-gradient(circle at 15% 80%, rgba(88, 42, 135, 0.18) 0%, transparent 52%),
+                radial-gradient(circle at 85% 78%, rgba(217, 70, 239, 0.14) 0%, transparent 52%);
+        }
+
+        /* Жёстко фиксированный контейнер аватара 116x116px */
+        .avatar-frame {
+            width: 116px;
+            height: 116px;
+            min-width: 116px;
+            min-height: 116px;
+            max-width: 116px;
+            max-height: 116px;
+            border-radius: 9999px;
+            overflow: hidden;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .avatar-frame svg,
+        .avatar-frame img {
+            width: 116px;
+            height: 116px;
+            max-width: 116px;
+            max-height: 116px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Аккуратная карточка ссылки в духе mssg.me + ZZZ акценты */
+        .link-btn {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.2s ease,
+                        border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .link-btn:hover {
+            transform: translateY(-2px);
+            background-color: rgba(34, 20, 62, 0.94);
+            border-color: rgba(232, 121, 249, 0.65);
+            box-shadow: 0 10px 28px rgba(10, 4, 22, 0.65), 0 0 18px rgba(217, 70, 239, 0.16);
+        }
+
+        .link-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Мягкий блик при наведении */
+        .link-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(240, 171, 252, 0.14),
+                transparent
+            );
+            transform: skewX(-22deg);
+            transition: left 0.55s ease;
+            pointer-events: none;
+        }
+
+        .link-btn:hover::after {
+            left: 150%;
+        }
+
+        /* Полотно фона */
+        #tentaclesCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center px-4 py-10 relative selection:bg-fuchsia-500 selection:text-white">
+
+    <!-- Фоновый Canvas с 4 гибкими щупальцами Yidhari -->
+    <canvas id="tentaclesCanvas"></canvas>
+
+    <!-- Лёгкая атмосферная виньетка для высокой контрастности текста -->
+    <div class="fixed inset-0 pointer-events-none z-[1] bg-[radial-gradient(circle_at_center,rgba(9,6,18,0.18)_0%,rgba(9,6,18,0.68)_100%)]"></div>
+
+    <!-- Скрытый input для загрузки своего изображения по клику на аватар -->
+    <input id="avatarFileInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarFile(event)">
+
+    <!-- Центральная колонка в стиле mssg.me (max-width 440px) -->
+    <main class="w-full max-w-[440px] z-10 relative flex flex-col items-center">
+
+        <!-- Небольшая дискретная кнопка настроек ссылок и аватара -->
+        <div class="w-full flex justify-end mb-2">
+            <button
+                type="button"
+                onclick="openSettingsModal()"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-purple-200/75 hover:text-white bg-panel hover:bg-panelHover border border-line hover:border-lineActive px-3 py-1.5 rounded-full backdrop-blur-md transition-colors cursor-pointer"
+                title="Настроить ссылки и аватар">
+                <svg class="w-3.5 h-3.5 text-fuchsia-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span>Настроить</span>
+            </button>
+        </div>
+
+        <!-- Аватар (строго 116x116px) -->
+        <div class="relative mb-4 group">
+            <div class="avatar-frame ring-2 ring-fuchsia-400/55 shadow-[0_12px_32px_rgba(0,0,0,0.65),0_0_24px_rgba(217,70,239,0.28)] bg-[#1e1236]">
+                <!-- Пользовательский аватар (если задан через URL или файл) -->
+                <img id="customAvatarImg" src="" alt="Аватар Sonto" class="hidden">
+
+                <!-- Аниме-портрет Yidhari в палитре ZZZ (Spook Shack) -->
+                <svg id="yidhariDefaultAvatar" width="116" height="116" viewBox="0 0 116 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Портрет Yidhari">
+                    <defs>
+                        <radialGradient id="yidhariBg" cx="50%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#3a2161"/>
+                            <stop offset="65%" stop-color="#1b0f33"/>
+                            <stop offset="100%" stop-color="#0f081e"/>
+                        </radialGradient>
+                        <linearGradient id="blondeHair" x1="25" y1="16" x2="90" y2="82" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#fff0bd"/>
+                            <stop offset="55%" stop-color="#f5cf82"/>
+                            <stop offset="100%" stop-color="#d69c49"/>
+                        </linearGradient>
+                        <linearGradient id="skinTone" x1="58" y1="34" x2="58" y2="82" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#ffe7dc"/>
+                            <stop offset="100%" stop-color="#f2c4b6"/>
+                        </linearGradient>
+                        <radialGradient id="eyeGlow" cx="50%" cy="50%" r="55%">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="32%" stop-color="#ff5ce6"/>
+                            <stop offset="75%" stop-color="#9333ea"/>
+                            <stop offset="100%" stop-color="#3b0764"/>
+                        </radialGradient>
+                        <linearGradient id="tentacleAccent" x1="78" y1="62" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#8b52bf"/>
+                            <stop offset="55%" stop-color="#683596"/>
+                            <stop offset="100%" stop-color="#3e1c61"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Фон портрета -->
+                    <rect width="116" height="116" fill="url(#yidhariBg)"/>
+                    <circle cx="58" cy="54" r="42" fill="#d946ef" opacity="0.1"/>
+
+                    <!-- Задние пряди светлого каре -->
+                    <path d="M27 46C24 62 26 78 34 88C39 81 40 71 39 58Z" fill="#c98d3c" stroke="#190c2b" stroke-width="2.4" stroke-linejoin="round"/>
+                    <path d="M89 46C92 62 90 78 82 88C77 81 76 71 77 58Z" fill="#c98d3c" stroke="#190c2b" stroke-width="2.4" stroke-linejoin="round"/>
+
+                    <!-- Шея и тёмный воротник -->
+                    <path d="M49 74H67V92H49V74Z" fill="#e6b4a6" stroke="#190c2b" stroke-width="2.2"/>
+                    <path d="M33 116C35 95 45 86 58 86C71 86 81 95 83 116H33Z" fill="#180e2b" stroke="#190c2b" stroke-width="2.4"/>
+                    <path d="M49 86L58 99L67 86" fill="#2d194d" stroke="#8c6bb1" stroke-width="1.5"/>
+                    <polygon points="58,92 62,98 58,104 54,98" fill="#e879f9"/>
+
+                    <!-- Лицо -->
+                    <path d="M36 44C36 33 45 27 58 27C71 27 80 33 80 44C80 61 71 75 58 75C45 75 36 61 36 44Z" fill="url(#skinTone)" stroke="#190c2b" stroke-width="2.4"/>
+
+                    <!-- Мягкий румянец -->
+                    <ellipse cx="43.5" cy="57.5" rx="5.5" ry="2.6" fill="#f472b6" opacity="0.45"/>
+                    <ellipse cx="72.5" cy="57.5" rx="5.5" ry="2.6" fill="#f472b6" opacity="0.45"/>
+
+                    <!-- Брови -->
+                    <path d="M40 42.5C43.5 40.2 47.5 40.5 50.5 42.5" stroke="#5c3a21" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M65.5 42.5C68.5 40.5 72.5 40.2 76 42.5" stroke="#5c3a21" stroke-width="1.8" stroke-linecap="round"/>
+
+                    <!-- Выразительные фиолетово-пурпурные глаза со спиральным акцентом -->
+                    <g>
+                        <!-- Левый глаз -->
+                        <path d="M40.5 49.5C43.5 45.8 50.5 45.8 53.5 49.5C50.5 54.2 43.5 54.2 40.5 49.5Z" fill="url(#eyeGlow)" stroke="#190c2b" stroke-width="2"/>
+                        <path d="M47 49.8C48.2 49.8 48.8 50.7 48.2 51.5C47.4 52.3 45.6 51.8 45.6 50.4C45.6 48.6 48.4 48.1 49.6 49.4" stroke="#ffffff" stroke-width="1.05" stroke-linecap="round" fill="none" opacity="0.9"/>
+                        <circle cx="44.2" cy="48.2" r="1.4" fill="#ffffff"/>
+                        <path d="M39.5 48.8C42.5 45.2 51 45.2 54.2 49" stroke="#190c2b" stroke-width="2.2" stroke-linecap="round"/>
+
+                        <!-- Правый глаз -->
+                        <path d="M62.5 49.5C65.5 45.8 72.5 45.8 75.5 49.5C72.5 54.2 65.5 54.2 62.5 49.5Z" fill="url(#eyeGlow)" stroke="#190c2b" stroke-width="2"/>
+                        <path d="M69 49.8C70.2 49.8 70.8 50.7 70.2 51.5C69.4 52.3 67.6 51.8 67.6 50.4C67.6 48.6 70.4 48.1 71.6 49.4" stroke="#ffffff" stroke-width="1.05" stroke-linecap="round" fill="none" opacity="0.9"/>
+                        <circle cx="66.2" cy="48.2" r="1.4" fill="#ffffff"/>
+                        <path d="M61.8 49C65 45.2 73.5 45.2 76.5 48.8" stroke="#190c2b" stroke-width="2.2" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Лёгкий носик и спокойная улыбка -->
+                    <path d="M57.5 55.5L56.2 58.5L58.4 59.2" stroke="#b87d6d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M54.5 64.2C56.8 66 59.5 66 61.8 64.1" stroke="#8a4458" stroke-width="1.8" stroke-linecap="round"/>
+
+                    <!-- Передние пряди и спиральный локон -->
+                    <path d="M35 42C34 29 44 19 58 19C72 19 82 29 81 42C78 36 74 34 71 45C68 37 64 36 60 48C57 38 52 37 48 47C45 38 40 37 35 42Z" fill="url(#blondeHair)" stroke="#190c2b" stroke-width="2.3" stroke-linejoin="round"/>
+                    <!-- Небольшой спиральный завиток сверху -->
+                    <path d="M58 23.5C61.2 21.5 64.5 23.2 64.2 26.2C63.9 28.4 61.2 29.2 59.8 27.6C58.9 26.5 59.8 25.1 61.1 25.5" stroke="#190c2b" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+
+                    <!-- Тёмный берет/акцент сверху слева -->
+                    <path d="M35 28C37 16 50 11 65 13C72 14 77 17 79 21C67 17 50 18 35 28Z" fill="#1b1030" stroke="#190c2b" stroke-width="2.2" stroke-linejoin="round"/>
+                    <circle cx="62" cy="14" r="2.2" fill="#e879f9"/>
+
+                    <!-- Изящный завиток фиолетового щупальца, обрамляющий край -->
+                    <path d="M74 106C75 88 86 73 102 68C107 67 110 71 107 76C103 82 93 85 90 95C88 101 91 108 93 114L74 116Z" fill="url(#tentacleAccent)" stroke="#190c2b" stroke-width="2.3" stroke-linejoin="round"/>
+                    <ellipse cx="98" cy="77" rx="3.4" ry="2.1" transform="rotate(-24 98 77)" fill="#c5b7d9" stroke="#190c2b" stroke-width="1.4"/>
+                    <ellipse cx="90" cy="89" rx="3" ry="1.9" transform="rotate(-10 90 89)" fill="#c5b7d9" stroke="#190c2b" stroke-width="1.4"/>
+                </svg>
+            </div>
+
+            <!-- Быстрая подсказка при наведении для смены аватара -->
+            <button
+                type="button"
+                onclick="document.getElementById('avatarFileInput').click()"
+                class="mt-2 mx-auto block text-[11px] text-purple-200/70 hover:text-fuchsia-300 transition-colors cursor-pointer">
+                Сменить фото
+            </button>
+        </div>
+
+        <!-- Заголовок и подзаголовок -->
+        <h1 class="text-3xl font-extrabold tracking-tight text-white text-center drop-shadow-[0_2px_14px_rgba(217,70,239,0.25)]">
+            Sonto
+        </h1>
+        <p class="text-sm text-purple-200/80 mt-1 mb-6 text-center font-normal">
+            Все ссылки на все что нужно
+        </p>
+
+        <!-- Блок прямого доната -->
+        <section aria-label="Прямой донат" class="w-full bg-panel border border-line rounded-2xl p-4 mb-4 backdrop-blur-md shadow-[0_10px_30px_rgba(6,3,15,0.5)]">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold tracking-wide text-purple-200/85 uppercase">
+                    Донат на прямую
+                </span>
+                <span class="text-[11px] font-mono text-fuchsia-300/80">
+                    CARD
+                </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2.5 bg-[#0e081c]/90 border border-line rounded-xl px-3.5 py-2.5">
+                <span id="cardNumber" class="font-mono text-sm sm:text-[15px] font-bold tracking-wider text-white select-all">
+                    4441 1110 6620 5877
+                </span>
+                <button
+                    type="button"
+                    id="copyBtn"
+                    onclick="copyCardNumber()"
+                    class="inline-flex items-center gap-1.5 bg-fuchsia-600 hover:bg-fuchsia-500 active:scale-95 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all shadow-[0_0_16px_rgba(217,70,239,0.35)] cursor-pointer shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span id="copyBtnText">Копировать</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 5 основных кнопок-ссылок -->
+        <nav aria-label="Основные ссылки" class="w-full flex flex-col gap-3">
+            <!-- 1. Мой твич -->
+            <a id="btn-twitch" href="https://www.twitch.tv/sontooo" target="_blank" rel="noopener noreferrer"
+               class="link-btn flex items-center justify-between w-full bg-panel border border-line rounded-2xl px-4 py-3.5 backdrop-blur-md text-white">
+                <span class="flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-300/20 flex items-center justify-center text-fuchsia-300">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>
+                        </svg>
+                    </span>
+                    <span class="font-semibold text-[15px]">Мой твич</span>
+                </span>
+                <svg class="w-4 h-4 text-purple-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+
+            <!-- 2. Донат -->
+            <a id="btn-donate" href="https://www.donationalerts.com/r/sontotw" target="_blank" rel="noopener noreferrer"
+               class="link-btn flex items-center justify-between w-full bg-panel border border-line rounded-2xl px-4 py-3.5 backdrop-blur-md text-white">
+                <span class="flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-xl bg-fuchsia-500/15 border border-fuchsia-300/25 flex items-center justify-center text-fuchsia-300">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </span>
+                    <span class="font-semibold text-[15px]">Донат</span>
+                </span>
+                <svg class="w-4 h-4 text-purple-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+
+            <!-- 3. Мой ютуб -->
+            <a id="btn-youtube" href="https://www.youtube.com/@sontoyt" target="_blank" rel="noopener noreferrer"
+               class="link-btn flex items-center justify-between w-full bg-panel border border-line rounded-2xl px-4 py-3.5 backdrop-blur-md text-white">
+                <span class="flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-300/20 flex items-center justify-center text-fuchsia-300">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                        </svg>
+                    </span>
+                    <span class="font-semibold text-[15px]">Мой ютуб</span>
+                </span>
+                <svg class="w-4 h-4 text-purple-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+
+            <!-- 4. Мой ДС канал -->
+            <a id="btn-discord" href="https://discord.gg/9YvQpdevNt" target="_blank" rel="noopener noreferrer"
+               class="link-btn flex items-center justify-between w-full bg-panel border border-line rounded-2xl px-4 py-3.5 backdrop-blur-md text-white">
+                <span class="flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-300/20 flex items-center justify-center text-fuchsia-300">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                        </svg>
+                    </span>
+                    <span class="font-semibold text-[15px]">Мой ДС канал</span>
+                </span>
+                <svg class="w-4 h-4 text-purple-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+
+            <!-- 5. Мой ТГ канал -->
+            <a id="btn-telegram" href="https://t.me/sontoschanel" target="_blank" rel="noopener noreferrer"
+               class="link-btn flex items-center justify-between w-full bg-panel border border-line rounded-2xl px-4 py-3.5 backdrop-blur-md text-white">
+                <span class="flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-300/20 flex items-center justify-center text-fuchsia-300">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                        </svg>
+                    </span>
+                    <span class="font-semibold text-[15px]">Мой ТГ канал</span>
+                </span>
+                <svg class="w-4 h-4 text-purple-200/60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </nav>
+    </main>
+
+    <!-- Тост-уведомление о копировании номера карты -->
+    <div id="copyToast"
+         class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-16 opacity-0 pointer-events-none transition-all duration-300 z-50 bg-[#1a0f30] border border-fuchsia-400/60 text-white px-4 py-2.5 rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.7),0_0_20px_rgba(217,70,239,0.25)] flex items-center gap-2.5 text-xs font-medium">
+        <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>
+        <span>Номер карты скопирован</span>
+    </div>
+
+    <!-- Модальное окно настройки ссылок и аватара -->
+    <div id="settingsModal"
+         class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50"
+         onclick="if(event.target === this) closeSettingsModal()">
+        <div class="w-full max-w-[420px] bg-[#140b26] border border-lineActive rounded-2xl p-5 shadow-[0_24px_60px_rgba(0,0,0,0.85)]">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-sm font-bold text-white tracking-wide">Настройка ссылок и аватара</h2>
+                <button type="button" onclick="closeSettingsModal()" class="text-purple-200/70 hover:text-white text-sm px-2 py-1 rounded-lg hover:bg-white/5 cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label for="inputAvatarUrl" class="block text-purple-200/80 mb-1">Ссылка на аватар (пусто — портрет Yidhari)</label>
+                    <div class="flex gap-2">
+                        <input id="inputAvatarUrl" type="url" placeholder="https://..."
+                               class="w-full bg-[#0c0618] border border-line focus:border-fuchsia-400 rounded-xl px-3 py-2 text-white outline-none">
+                        <button type="button" onclick="resetAvatar()"
+                                class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-line text-purple-200 cursor-pointer shrink-0">
+                            Сброс
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="inputTwitch" class="block text-purple-200/80 mb-1">Мой твич</label>
+                    <input id="inputTwitch" type="url" placeholder="https://twitch.tv/..."
+                           class="w-full bg-[#0c0618] border border-line focus:border-fuchsia-400 rounded-xl px-3 py-2 text-white outline-none">
+                </div>
+
+                <div>
+                    <label for="inputDonate" class="block text-purple-200/80 mb-1">Донат</label>
+                    <input id="inputDonate" type="url" placeholder="https://..."
+                           class="w-full bg-[#0c0618] border border-line focus:border-fuchsia-400 rounded-xl px-3 py-2 text-white outline-none">
+                </div>
+
+                <div>
+                    <label for="inputYoutube" class="block text-purple-200/80 mb-1">Мой ютуб</label>
+                    <input id="inputYoutube" type="url" placeholder="https://youtube.com/..."
+                           class="w-full bg-[#0c0618] border border-line focus:border-fuchsia-400 rounded-xl px-3 py-2 text-white outline-none">
+                </div>
+
+                <div>
+                    <label for="inputDiscord" class="block text-purple-200/80 mb-1">Мой ДС канал</label>
+                    <input id="inputDiscord" type="url" placeholder="https://discord.gg/..."
+                           class="w-full bg-[#0c0618] border border-line focus:border-fuchsia-400 rounded-xl px-3 py-2 text-white outline-none">
+                </div>
+
+                <div>
+                    <label for="inputTelegram" class="block text-purple-200/80 mb-1">Мой ТГ канал</label>
+                    <input id="inputTelegram" type="url" placeholder="https://t.me/..."
+                           class="w-full bg-[#0c0618] border border-line focus:border-fuchsia-400 rounded-xl px-3 py-2 text-white outline-none">
+                </div>
+            </div>
+
+            <div class="mt-5 flex justify-end gap-2">
+                <button type="button" onclick="closeSettingsModal()"
+                        class="px-4 py-2 rounded-xl text-xs font-medium text-purple-200/80 hover:text-white hover:bg-white/5 cursor-pointer">
+                    Отмена
+                </button>
+                <button type="button" onclick="saveSettings()"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold bg-fuchsia-600 hover:bg-fuchsia-500 text-white shadow-[0_0_16px_rgba(217,70,239,0.35)] cursor-pointer">
+                    Сохранить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           ФОНОВАЯ АНИМАЦИЯ: 4 ТОЛСТЫХ ГИБКИХ ЩУПАЛЬЦА YIDHARI (HTML5 CANVAS)
+           ===================================================================== */
+        (function initFourTentacles() {
+            const canvas = document.getElementById('tentaclesCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            // Мягкое отслеживание курсора или касания
+            const pointer = {
+                x: width * 0.5,
+                y: height * 0.5,
+                smoothX: width * 0.5,
+                smoothY: height * 0.5
+            };
+
+            window.addEventListener('mousemove', (e) => {
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches.length > 0) {
+                    pointer.x = e.touches[0].clientX;
+                    pointer.y = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            // Ровно 4 толстых гибких щупальца: 2 слева, 2 справа, тянущихся к границам центральной колонки
+            let tentacles = [];
+
+            function setupTentacles() {
+                const minSide = Math.min(width, height);
+                const thicknessScale = Math.max(0.85, Math.min(1.45, minSide / 680));
+                const reachToGuide = width * 0.41;
+
+                tentacles = [
+                    // Левое верхнее щупальце — широкая дуга внутрь до левой красной линии
+                    {
+                        anchorX: -0.03,
+                        anchorY: 0.20,
+                        baseAngle: 0.34,
+                        length: Math.max(reachToGuide * 1.18, height * 0.56),
+                        baseRadius: 68 * thicknessScale,
+                        segments: 42,
+                        speed: 0.013,
+                        phase: 0.3,
+                        waveAmp: 0.28,
+                        sCurve: 0.72,
+                        curlAmp: 0.42,
+                        suckerSide: 1,
+                        spookMarkIndex: 17,
+                        parallax: 0.032
+                    },
+                    // Левое нижнее щупальце — выразительная S-волна вверх к левой границе колонки
+                    {
+                        anchorX: -0.03,
+                        anchorY: 0.82,
+                        baseAngle: -0.36,
+                        length: Math.max(reachToGuide * 1.22, height * 0.58),
+                        baseRadius: 72 * thicknessScale,
+                        segments: 44,
+                        speed: 0.012,
+                        phase: 2.1,
+                        waveAmp: 0.30,
+                        sCurve: -0.78,
+                        curlAmp: 0.46,
+                        suckerSide: -1,
+                        spookMarkIndex: 22,
+                        parallax: 0.038
+                    },
+                    // Правое верхнее щупальце — широкий гибкий вылет влево до правой красной линии
+                    {
+                        anchorX: 1.03,
+                        anchorY: 0.22,
+                        baseAngle: Math.PI - 0.34,
+                        length: Math.max(reachToGuide * 1.18, height * 0.56),
+                        baseRadius: 70 * thicknessScale,
+                        segments: 42,
+                        speed: 0.0125,
+                        phase: 3.9,
+                        waveAmp: 0.29,
+                        sCurve: -0.74,
+                        curlAmp: 0.44,
+                        suckerSide: -1,
+                        spookMarkIndex: 18,
+                        parallax: 0.034
+                    },
+                    // Правое нижнее щупальце — глубокий изгиб снизу-справа к правой границе колонки
+                    {
+                        anchorX: 1.03,
+                        anchorY: 0.84,
+                        baseAngle: Math.PI + 0.36,
+                        length: Math.max(reachToGuide * 1.22, height * 0.58),
+                        baseRadius: 74 * thicknessScale,
+                        segments: 44,
+                        speed: 0.0115,
+                        phase: 5.2,
+                        waveAmp: 0.28,
+                        sCurve: 0.78,
+                        curlAmp: 0.48,
+                        suckerSide: 1,
+                        spookMarkIndex: 24,
+                        parallax: 0.04
+                    }
+                ];
+            }
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                setupTentacles();
+            });
+
+            setupTentacles();
+
+            let tick = 0;
+
+            /**
+             * Рисует одну спираль (используется для присосок и метки Spook Shack)
+             */
+            function drawSpiral(cx, cy, r, color, lineWidth, startAngle) {
+                ctx.save();
+                ctx.beginPath();
+                const turns = 1.65;
+                const steps = 16;
+                for (let s = 0; s <= steps; s++) {
+                    const frac = s / steps;
+                    const ang = startAngle + frac * Math.PI * 2 * turns;
+                    const rad = r * frac;
+                    const px = cx + Math.cos(ang) * rad;
+                    const py = cy + Math.sin(ang) * rad;
+                    if (s === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            /**
+             * Отрисовывает одно толстое гибкое щупальце с 2D cel-shading в стиле Yidhari
+             */
+            function drawTentacle(t) {
+                const startX = t.anchorX * width + (pointer.smoothX - width * 0.5) * t.parallax;
+                const startY = t.anchorY * height + (pointer.smoothY - height * 0.5) * t.parallax;
+
+                const segLen = t.length / t.segments;
+                const spine = [{ x: startX, y: startY, angle: t.baseAngle, bend: 0 }];
+
+                // Мягкое влияние курсора на изгиб щупальца
+                const dx = pointer.smoothX - startX;
+                const dy = pointer.smoothY - startY;
+                const dist = Math.hypot(dx, dy);
+                const toCursor = Math.atan2(dy, dx);
+                let angleDelta = toCursor - t.baseAngle;
+                while (angleDelta > Math.PI) angleDelta -= Math.PI * 2;
+                while (angleDelta < -Math.PI) angleDelta += Math.PI * 2;
+
+                const pointerFactor = Math.max(0, 1 - dist / (Math.max(width, height) * 0.9)) * 0.2;
+
+                let x = startX;
+                let y = startY;
+                let cumulativeBend = 0;
+
+                for (let i = 1; i <= t.segments; i++) {
+                    const u = i / t.segments; // 0..1 от основания к кончику
+
+                    // Многоволновая кинематика с глубокими S-изгибами и живым завитком кончика
+                    const primaryWave = Math.sin(tick * t.speed * 60 + t.phase - u * 4.1) * t.waveAmp * (0.35 + u * 1.25);
+                    const detailWave = Math.cos(tick * t.speed * 44 + t.phase * 1.3 - u * 6.8) * (t.waveAmp * 0.3) * u;
+                    const sCurveBend = Math.sin(u * Math.PI * 1.25) * t.sCurve + Math.pow(u, 2.1) * (t.sCurve * 0.38);
+                    const tipCurl = Math.pow(Math.max(0, (u - 0.62) / 0.38), 1.8) * t.curlAmp * Math.sin(tick * t.speed * 50 + t.phase);
+                    const pointerBend = angleDelta * pointerFactor * Math.pow(u, 1.3);
+
+                    const segAngle = t.baseAngle + primaryWave + detailWave + sCurveBend + tipCurl + pointerBend;
+                    cumulativeBend = segAngle - t.baseAngle;
+
+                    x += Math.cos(segAngle) * segLen;
+                    y += Math.sin(segAngle) * segLen;
+                    spine.push({ x, y, angle: segAngle, bend: cumulativeBend });
+                }
+
+                // Собираем точки вдоль осевой линии, левого края и правого края
+                const leftEdge = [];
+                const rightEdge = [];
+
+                for (let i = 0; i < spine.length; i++) {
+                    const p = spine[i];
+                    const u = i / t.segments;
+                    // Мощное основание и плавное сужение к гибкому кончику
+                    const taper = Math.pow(1 - u, 0.72) * (1 + 0.06 * Math.sin(u * Math.PI));
+                    const rad = Math.max(2.6, t.baseRadius * taper);
+                    const nx = -Math.sin(p.angle);
+                    const ny = Math.cos(p.angle);
+
+                    leftEdge.push({
+                        x: p.x + nx * rad,
+                        y: p.y + ny * rad,
+                        rad,
+                        nx,
+                        ny,
+                        centerX: p.x,
+                        centerY: p.y,
+                        angle: p.angle
+                    });
+
+                    rightEdge.push({
+                        x: p.x - nx * rad,
+                        y: p.y - ny * rad,
+                        rad,
+                        nx,
+                        ny,
+                        centerX: p.x,
+                        centerY: p.y,
+                        angle: p.angle
+                    });
+                }
+
+                ctx.save();
+
+                // Мягкое свечение бездны вокруг контура
+                ctx.shadowColor = 'rgba(168, 85, 247, 0.25)';
+                ctx.shadowBlur = 22;
+
+                // 1. Полный контур щупальца (насыщенная фиолетовая спинка #7842a8)
+                ctx.beginPath();
+                ctx.moveTo(leftEdge[0].x, leftEdge[0].y);
+                for (let i = 1; i < leftEdge.length; i++) {
+                    ctx.lineTo(leftEdge[i].x, leftEdge[i].y);
+                }
+                for (let i = rightEdge.length - 1; i >= 0; i--) {
+                    ctx.lineTo(rightEdge[i].x, rightEdge[i].y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = '#7842a8';
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+
+                // Ограничиваем дальнейшую 2D cel-shading детализацию силуэтом щупальца
+                ctx.clip();
+
+                // 2. Светло-пепельно-лавандовая брюшная сторона (#c5b7d9) со смещением
+                const bellySide = t.suckerSide;
+                ctx.beginPath();
+                for (let i = 0; i < spine.length; i++) {
+                    const p = spine[i];
+                    const u = i / t.segments;
+                    const rad = Math.max(2.6, t.baseRadius * Math.pow(1 - u, 0.72));
+                    const nx = -Math.sin(p.angle);
+                    const ny = Math.cos(p.angle);
+                    const bx = p.x + nx * rad * bellySide * 0.22;
+                    const by = p.y + ny * rad * bellySide * 0.22;
+                    if (i === 0) ctx.moveTo(bx, by);
+                    else ctx.lineTo(bx, by);
+                }
+                for (let i = spine.length - 1; i >= 0; i--) {
+                    const p = spine[i];
+                    const u = i / t.segments;
+                    const rad = Math.max(2.6, t.baseRadius * Math.pow(1 - u, 0.72));
+                    const nx = -Math.sin(p.angle);
+                    const ny = Math.cos(p.angle);
+                    const ex = p.x + nx * rad * bellySide * 1.05;
+                    const ey = p.y + ny * rad * bellySide * 1.05;
+                    ctx.lineTo(ex, ey);
+                }
+                ctx.closePath();
+                ctx.fillStyle = '#c5b7d9';
+                ctx.fill();
+
+                // Тёмная разделительная полоса cel-shading между спинкой и брюшной стороной
+                ctx.beginPath();
+                for (let i = 0; i < spine.length; i++) {
+                    const p = spine[i];
+                    const u = i / t.segments;
+                    const rad = Math.max(2.6, t.baseRadius * Math.pow(1 - u, 0.72));
+                    const nx = -Math.sin(p.angle);
+                    const ny = Math.cos(p.angle);
+                    const sx = p.x + nx * rad * bellySide * 0.22;
+                    const sy = p.y + ny * rad * bellySide * 0.22;
+                    if (i === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.strokeStyle = 'rgba(25, 12, 43, 0.58)';
+                ctx.lineWidth = Math.max(2.2, t.baseRadius * 0.1);
+                ctx.stroke();
+
+                // 3. Мягкий лавандовый блик вдоль противоположного края
+                ctx.beginPath();
+                for (let i = 1; i < spine.length - 2; i++) {
+                    const p = spine[i];
+                    const u = i / t.segments;
+                    const rad = Math.max(2.6, t.baseRadius * Math.pow(1 - u, 0.72));
+                    const nx = -Math.sin(p.angle);
+                    const ny = Math.cos(p.angle);
+                    const hx = p.x - nx * rad * bellySide * 0.68;
+                    const hy = p.y - ny * rad * bellySide * 0.68;
+                    if (i === 1) ctx.moveTo(hx, hy);
+                    else ctx.lineTo(hx, hy);
+                }
+                ctx.strokeStyle = 'rgba(216, 180, 254, 0.48)';
+                ctx.lineWidth = Math.max(2.2, t.baseRadius * 0.13);
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // 4. Овальные присоски вдоль брюшной/внутренней стороны со спиральным акцентом
+                for (let i = 4; i < spine.length - 3; i += 3) {
+                    const p = spine[i];
+                    const u = i / t.segments;
+                    const rad = Math.max(2.6, t.baseRadius * Math.pow(1 - u, 0.72));
+                    const nx = -Math.sin(p.angle);
+                    const ny = Math.cos(p.angle);
+
+                    const suckerX = p.x + nx * rad * bellySide * 0.58;
+                    const suckerY = p.y + ny * rad * bellySide * 0.58;
+                    const rx = Math.max(3.6, rad * 0.34);
+                    const ry = Math.max(2.3, rad * 0.22);
+
+                    ctx.save();
+                    ctx.translate(suckerX, suckerY);
+                    ctx.rotate(p.angle);
+
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ddd2eb';
+                    ctx.fill();
+                    ctx.lineWidth = 1.7;
+                    ctx.strokeStyle = '#190c2b';
+                    ctx.stroke();
+
+                    // Небольшой спиральный завиток внутри присоски
+                    if (rx >= 4.4) {
+                        drawSpiral(0, 0, Math.min(rx, ry) * 0.55, '#6b3fa0', 1.15, tick * 0.04 + i);
+                    }
+                    ctx.restore();
+                }
+
+                // 5. Редкая красная спиральная метка Spook Shack
+                if (t.spookMarkIndex && t.spookMarkIndex < spine.length - 2) {
+                    const mp = spine[t.spookMarkIndex];
+                    const u = t.spookMarkIndex / t.segments;
+                    const rad = Math.max(2.6, t.baseRadius * Math.pow(1 - u, 0.72));
+                    const nx = -Math.sin(mp.angle);
+                    const ny = Math.cos(mp.angle);
+                    const mx = mp.x - nx * rad * bellySide * 0.35;
+                    const my = mp.y - ny * rad * bellySide * 0.35;
+                    const markR = Math.max(5.5, rad * 0.28);
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(mx, my, markR + 1.6, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(25, 12, 43, 0.68)';
+                    ctx.fill();
+                    drawSpiral(mx, my, markR, '#ef4444', 1.8, tick * 0.03);
+                    ctx.restore();
+                }
+
+                ctx.restore();
+
+                // 6. Чёткий тёмный аниме-контур (#190c2b) поверх всего щупальца
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(leftEdge[0].x, leftEdge[0].y);
+                for (let i = 1; i < leftEdge.length; i++) {
+                    ctx.lineTo(leftEdge[i].x, leftEdge[i].y);
+                }
+                for (let i = rightEdge.length - 1; i >= 0; i--) {
+                    ctx.lineTo(rightEdge[i].x, rightEdge[i].y);
+                }
+                ctx.closePath();
+                ctx.lineWidth = Math.max(2.5, t.baseRadius * 0.065);
+                ctx.lineJoin = 'round';
+                ctx.strokeStyle = '#190c2b';
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function render() {
+                tick += 0.016;
+                pointer.smoothX += (pointer.x - pointer.smoothX) * 0.055;
+                pointer.smoothY += (pointer.y - pointer.smoothY) * 0.055;
+
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = 0; i < tentacles.length; i++) {
+                    drawTentacle(tentacles[i]);
+                }
+
+                requestAnimationFrame(render);
+            }
+
+            render();
+        })();
+
+        /* =====================================================================
+           КОПИРОВАНИЕ НОМЕРА КАРТЫ И TOAST-УВЕДОМЛЕНИЕ
+           ===================================================================== */
+        let toastTimer = null;
+
+        function copyCardNumber() {
+            const cardText = document.getElementById('cardNumber').textContent.trim();
+            const btnText = document.getElementById('copyBtnText');
+
+            const onSuccess = () => {
+                btnText.textContent = 'Скопировано';
+                showToast();
+                setTimeout(() => {
+                    btnText.textContent = 'Копировать';
+                }, 1800);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(cardText).then(onSuccess).catch(() => fallbackCopy(cardText, onSuccess));
+            } else {
+                fallbackCopy(cardText, onSuccess);
+            }
+        }
+
+        function fallbackCopy(text, onSuccess) {
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.focus();
+            area.select();
+            try {
+                document.execCommand('copy');
+                onSuccess();
+            } catch (err) {
+                console.error('Не удалось скопировать номер карты:', err);
+            }
+            document.body.removeChild(area);
+        }
+
+        function showToast() {
+            const toast = document.getElementById('copyToast');
+            toast.classList.remove('translate-y-16', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-16', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2200);
+        }
+
+        /* =====================================================================
+           НАСТРОЙКА ССЫЛОК И АВАТАРА (МОДАЛЬНОЕ ОКНО + LOCALSTORAGE)
+           ===================================================================== */
+        const STORAGE_KEY = 'sonto_yidhari_page_v1';
+
+        const linkMap = [
+            { key: 'twitch', btnId: 'btn-twitch', inputId: 'inputTwitch' },
+            { key: 'donate', btnId: 'btn-donate', inputId: 'inputDonate' },
+            { key: 'youtube', btnId: 'btn-youtube', inputId: 'inputYoutube' },
+            { key: 'discord', btnId: 'btn-discord', inputId: 'inputDiscord' },
+            { key: 'telegram', btnId: 'btn-telegram', inputId: 'inputTelegram' },
+        ];
+
+        function applyAvatarSource(src) {
+            const imgEl = document.getElementById('customAvatarImg');
+            const svgEl = document.getElementById('yidhariDefaultAvatar');
+            const trimmed = (src || '').trim();
+
+            if (trimmed) {
+                imgEl.onerror = handleCustomAvatarError;
+                imgEl.src = trimmed;
+                imgEl.classList.remove('hidden');
+                svgEl.classList.add('hidden');
+            } else {
+                imgEl.onerror = null;
+                imgEl.removeAttribute('src');
+                imgEl.classList.add('hidden');
+                svgEl.classList.remove('hidden');
+            }
+        }
+
+        function handleCustomAvatarError() {
+            applyAvatarSource('');
+        }
+
+        function handleAvatarFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                applyAvatarSource(dataUrl);
+                document.getElementById('inputAvatarUrl').value = dataUrl;
+                persistSettings();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetAvatar() {
+            document.getElementById('inputAvatarUrl').value = '';
+            document.getElementById('avatarFileInput').value = '';
+            applyAvatarSource('');
+        }
+
+        function openSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            const imgEl = document.getElementById('customAvatarImg');
+            const currentSrc = imgEl.classList.contains('hidden') ? '' : (imgEl.getAttribute('src') || '');
+
+            document.getElementById('inputAvatarUrl').value = currentSrc.startsWith('data:') ? '' : currentSrc;
+            linkMap.forEach(({ btnId, inputId }) => {
+                const btn = document.getElementById(btnId);
+                const input = document.getElementById(inputId);
+                if (btn && input) {
+                    input.value = btn.getAttribute('href') || '';
+                }
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function persistSettings(customAvatarDataUrl) {
+            const data = {
+                avatarUrl: customAvatarDataUrl !== undefined
+                    ? customAvatarDataUrl
+                    : document.getElementById('inputAvatarUrl').value.trim(),
+                links: {}
+            };
+
+            linkMap.forEach(({ key, btnId }) => {
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    data.links[key] = btn.getAttribute('href');
+                }
+            });
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (err) {
+                console.warn('Не удалось сохранить настройки в localStorage:', err);
+            }
+        }
+
+        function saveSettings() {
+            const avatarUrl = document.getElementById('inputAvatarUrl').value.trim();
+            applyAvatarSource(avatarUrl);
+
+            linkMap.forEach(({ btnId, inputId }) => {
+                const btn = document.getElementById(btnId);
+                const input = document.getElementById(inputId);
+                if (btn && input) {
+                    const val = input.value.trim();
+                    if (val) {
+                        btn.setAttribute('href', val);
+                    }
+                }
+            });
+
+            persistSettings(avatarUrl);
+            closeSettingsModal();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+
+                if (parsed.avatarUrl) {
+                    applyAvatarSource(parsed.avatarUrl);
+                }
+
+                if (parsed.links) {
+                    linkMap.forEach(({ key, btnId }) => {
+                        const btn = document.getElementById(btnId);
+                        if (btn && parsed.links[key]) {
+                            btn.setAttribute('href', parsed.links[key]);
+                        }
+                    });
+                }
+            } catch (err) {
+                console.warn('Ошибка чтения сохранённых настроек:', err);
+            }
+        });
+    </script>
+</body>
+</html>
